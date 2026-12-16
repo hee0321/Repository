@@ -1,0 +1,112 @@
+{
+  "schema": "rv/report@1",
+  "meta": {
+    "target": {
+      "id": "",
+      "name": "",
+      "kind": "youtube-video",
+      "url": "",
+      "channel": "",
+      "relation": "third-party"
+    },
+    "analyzed_at": "",
+    "analyst": "",
+    "scope": "",
+    "method": [],
+    "one_line": ""
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "type": "url",
+      "ref": "",
+      "note": "",
+      "seen_at": ""
+    }
+  ],
+  "skeleton": {
+    "note": "",
+    "evidence": [
+      "E1"
+    ],
+    "blocks": [
+      {
+        "name": "훅",
+        "role": "hook",
+        "t0": 0,
+        "t1": 8,
+        "weight": 8,
+        "kind": "time-block",
+        "status": "inferred"
+      }
+    ]
+  },
+  "sections": {
+    "hook": {
+      "first_seconds": 3,
+      "claims": [
+        {
+          "text": "",
+          "status": "unknown",
+          "evidence": []
+        }
+      ]
+    },
+    "structure": {
+      "claims": [
+        {
+          "text": "",
+          "status": "unknown",
+          "evidence": []
+        }
+      ]
+    },
+    "visual": {
+      "claims": [
+        {
+          "text": "",
+          "status": "unknown",
+          "evidence": []
+        }
+      ]
+    },
+    "camera": {
+      "claims": [
+        {
+          "text": "",
+          "status": "unknown",
+          "evidence": []
+        }
+      ]
+    },
+    "sound": {
+      "claims": [
+        {
+          "text": "",
+          "status": "unknown",
+          "evidence": []
+        }
+      ]
+    },
+    "packaging": {
+      "title": "",
+      "description": "",
+      "tags": [],
+      "claims": [
+        {
+          "text": "",
+          "status": "unknown",
+          "evidence": []
+        }
+      ]
+    }
+  },
+  "unknowns": [
+    {
+      "question": "",
+      "why": "",
+      "next": ""
+    }
+  ],
+  "my_version": null
+}

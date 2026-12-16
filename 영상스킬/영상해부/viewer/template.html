@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영상 해부</title>
+<style>
+  :root {
+    --bg: #12141a;
+    --bg2: #1a1d26;
+    --paper: #f3efe6;
+    --ink: #ece8df;
+    --muted: #9a9488;
+    --line: #2c3140;
+    --hook: #e6b35c;
+    --develop: #6f8fbf;
+    --climax: #d2675a;
+    --release: #7daf8a;
+    --ending: #c4b8a4;
+    --mine: #2a241c;
+    --accent: #e6b35c;
+    --fail: #e07070;
+    --warn: #e0b05a;
+    --ok: #7daf8a;
+    --obs: #8fb7e0;
+    --inf: #e0b05a;
+    --unk: #9a9488;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 "Gothic A1", "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif; }
+  a { color: var(--accent); }
+  header.top {
+    padding: 28px 32px 16px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #1c202b, var(--bg));
+  }
+  header.top h1 { margin: 0 0 6px; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+  header.top .sub { color: var(--muted); font-size: 13px; }
+  header.top .one { margin-top: 10px; max-width: 72ch; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .wrap { padding: 20px 32px 64px; max-width: 1280px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+  nav.toc a {
+    color: var(--ink); text-decoration: none; font-size: 12px; letter-spacing: 0.04em;
+    padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg2);
+  }
+  nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+  section.block { margin: 0 0 40px; }
+  section.block h2 {
+    margin: 0 0 12px; font-size: 16px; font-weight: 650;
+    letter-spacing: 0.08em; text-transform: none; color: var(--accent);
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  section.block h2 span.num { font-size: 11px; color: var(--muted); letter-spacing: 0.14em; }
+  .map {
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 8px;
+  }
+  .map-bar { display: flex; height: 52px; border-radius: 6px; overflow: hidden; background: #0c0d11; }
+  .map-bar .seg {
+    display: flex; align-items: center; justify-content: center;
+    color: #141414; font-size: 11px; font-weight: 650; min-width: 0;
+    padding: 0 4px; text-align: center; line-height: 1.2; cursor: default;
+  }
+  .map-bar .seg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .role-hook { background: var(--hook); }
+  .role-develop { background: var(--develop); color: #0e1520; }
+  .role-climax { background: var(--climax); color: #1a0a08; }
+  .role-release { background: var(--release); }
+  .role-ending { background: var(--ending); }
+  .role-other { background: #555c6e; color: #fff; }
+  .heat { display: flex; height: 18px; margin-top: 8px; border-radius: 3px; overflow: hidden; background: #0c0d11; }
+  .heat i { display: block; height: 100%; min-width: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 10px 0 0; font-size: 11px; color: var(--muted); }
+  .legend b { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .chart {
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 4px; overflow: hidden;
+  }
+  .chart svg { display: block; width: 100%; height: 220px; }
+  .chart figcaption { font-size: 12px; color: var(--muted); margin: 4px 8px 8px; }
+  .sheets img, .hooks img, .thumb img { max-width: 100%; height: auto; border-radius: 8px; display: block; background: #000; }
+  .hooks { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .hooks figure, .thumb figure { margin: 0; }
+  .hooks figcaption, .thumb figcaption { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .claims { list-style: none; padding: 0; margin: 0; }
+  .claims li {
+    padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px;
+  }
+  .tag {
+    display: inline-block; font-size: 10px; letter-spacing: 0.08em;
+    padding: 1px 6px; border-radius: 999px; margin-right: 8px; vertical-align: 1px;
+    border: 1px solid currentColor;
+  }
+  .tag.observed { color: var(--obs); }
+  .tag.inferred { color: var(--inf); }
+  .tag.unknown { color: var(--unk); }
+  .ev { color: var(--muted); font-size: 11px; margin-left: 6px; }
+  .compare {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  @media (max-width: 860px) { .compare { grid-template-columns: 1fr; } .wrap, header.top { padding-left: 16px; padding-right: 16px; } }
+  .col {
+    border-radius: 10px; padding: 16px 18px; min-height: 200px; border: 1px solid var(--line);
+  }
+  .col.src { background: var(--bg2); }
+  .col.mine { background: var(--paper); color: var(--mine); }
+  .col h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.1em; }
+  .col.src h3 { color: var(--accent); }
+  .col.mine h3 { color: #6a4a1b; }
+  .col .empty { color: #7a7368; font-size: 13px; }
+  .col.mine .acts { list-style: none; padding: 0; margin: 8px 0; }
+  .col.mine .acts li { padding: 6px 0; border-bottom: 1px solid #ddd4c6; font-size: 13px; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .pill-list span { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #ece3d4; color: #3a3228; }
+  .flags { margin-top: 12px; font-size: 13px; }
+  .flags .fail { color: var(--fail); }
+  .flags .warn { color: #8a5a10; }
+  .flags .ok { color: #2d6a40; }
+  .unknowns li { margin: 0 0 8px; }
+  .desc {
+    white-space: pre-wrap; background: #0c0d11; border-radius: 8px; padding: 12px;
+    font-size: 13px; color: #cfc8bb; max-height: 240px; overflow: auto;
+  }
+  footer { color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="sub" id="kicker">reversevideo · 영상 해부</div>
+  <h1 id="title">영상 해부</h1>
+  <div class="one" id="oneline"></div>
+  <div class="meta-row" id="meta"></div>
+</header>
+<div class="wrap">
+  <nav class="toc">
+    <a href="#map">구조도</a>
+    <a href="#contact">콘택트 시트</a>
+    <a href="#pacing">페이싱</a>
+    <a href="#light">빛</a>
+    <a href="#compare">원본과 내 버전</a>
+    <a href="#hook">훅</a>
+    <a href="#structure">구조</a>
+    <a href="#visual">화풍</a>
+    <a href="#camera">카메라</a>
+    <a href="#sound">소리</a>
+    <a href="#packaging">패키징</a>
+  </nav>
+
+  <section class="block" id="map">
+    <h2><span class="num">MAP</span> 구조도</h2>
+    <div class="map">
+      <div class="map-bar" id="mapbar"></div>
+      <div class="heat" id="heatmap" title="다시 보기 히트맵"></div>
+      <div class="axis" id="mapaxis"></div>
+      <div class="legend" id="maplegend"></div>
+    </div>
+  </section>
+
+  <section class="block" id="contact">
+    <h2><span class="num">FRAMES</span> 콘택트 시트 · 훅</h2>
+    <div class="thumb" id="thumb"></div>
+    <div class="hooks" id="hooks" style="margin: 12px 0 16px;"></div>
+    <div class="sheets" id="sheet"></div>
+  </section>
+
+  <section class="block" id="pacing">
+    <h2><span class="num">PACE</span> 페이싱 곡선</h2>
+    <figure class="chart"><svg id="pace-svg" viewBox="0 0 1000 220" preserveAspectRatio="none"></svg>
+      <figcaption id="pace-cap"></figcaption></figure>
+  </section>
+
+  <section class="block" id="light">
+    <h2><span class="num">LIGHT</span> 빛 곡선</h2>
+    <figure class="chart"><svg id="light-svg" viewBox="0 0 1000 220" preserveAspectRatio="none"></svg>
+      <figcaption id="light-cap"></figcaption></figure>
+  </section>
+
+  <section class="block" id="compare">
+    <h2><span class="num">MINE</span> 원본 뼈대와 내 버전</h2>
+    <div class="compare">
+      <div class="col src" id="col-src"></div>
+      <div class="col mine" id="col-mine"></div>
+    </div>
+  </section>
+
+  <section class="block" id="hook"><h2><span class="num">1</span> 훅</h2><ul class="claims" id="c-hook"></ul></section>
+  <section class="block" id="structure"><h2><span class="num">2</span> 구조와 페이싱</h2><ul class="claims" id="c-structure"></ul></section>
+  <section class="block" id="visual"><h2><span class="num">3</span> 화풍과 빛</h2><ul class="claims" id="c-visual"></ul></section>
+  <section class="block" id="camera"><h2><span class="num">4</span> 카메라와 커버리지</h2><ul class="claims" id="c-camera"></ul></section>
+  <section class="block" id="sound"><h2><span class="num">5</span> 소리 · 음악 · 편집 동기</h2><ul class="claims" id="c-sound"></ul></section>
+  <section class="block" id="packaging"><h2><span class="num">6</span> 패키징</h2>
+    <div id="pack-extra"></div>
+    <ul class="claims" id="c-packaging"></ul>
+  </section>
+
+  <section class="block" id="unknowns">
+    <h2><span class="num">?</span> 모르는 것</h2>
+    <ul class="unknowns" id="unk"></ul>
+  </section>
+  <footer id="foot"></footer>
+</div>
+<script>
+/*__RV_DATA__*/
+(function () {
+  const data = window.__RV__ || {};
+  const R = data.report || {};
+  const plan = data.plan;
+  const overlap = data.overlap;
+  const assets = data.assets || {};
+  const meta = R.meta || {};
+  const target = meta.target || {};
+  const media = meta.media || {};
+  const perf = meta.performance || {};
+  const meas = R.measurements || {};
+  const sk = R.skeleton || {};
+  const ST = { observed: "관찰", inferred: "추정", unknown: "모름" };
+  const ROLE = { hook: "훅", develop: "전개", climax: "절정", release: "여운", ending: "엔딩", other: "그 밖" };
+
+  function hms(s) {
+    s = Math.max(0, Number(s) || 0);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
+    return (h ? h + ":" : "") + String(m).padStart(h ? 2 : 1, "0") + ":" + String(sec).padStart(2, "0");
+  }
+  function el(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  document.title = "해부 · " + (target.name || target.id || "영상");
+  el("title").textContent = target.name || "제목 없음";
+  el("oneline").textContent = meta.one_line || "";
+  const bits = [];
+  if (target.channel) bits.push("채널 " + target.channel);
+  if (media.duration) bits.push(hms(media.duration));
+  if (media.width) bits.push(media.width + "×" + media.height + " · " + (media.fps ? Number(media.fps).toFixed(2) + " fps" : ""));
+  if (perf.view_count != null) bits.push("조회 " + Number(perf.view_count).toLocaleString("ko-KR"));
+  if (perf.subscribers != null) bits.push("구독 " + Number(perf.subscribers).toLocaleString("ko-KR"));
+  if (perf.views_per_sub != null) bits.push("조회/구독 " + Number(perf.views_per_sub).toFixed(1) + "배");
+  if (perf.uploaded_kst) bits.push("업로드 " + perf.uploaded_kst);
+  if (target.url) bits.push('<a href="' + esc(target.url) + '">원본</a>');
+  el("meta").innerHTML = bits.join("<span>·</span>".replace("·", " · "));
+
+  const dur = Number(media.duration || 0) || 1;
+  const blocks = sk.blocks || [];
+  const bar = el("mapbar");
+  blocks.forEach(function (b) {
+    const w = Math.max(0.5, ((b.t1 - b.t0) / dur) * 100);
+    const div = document.createElement("div");
+    div.className = "seg role-" + (b.role || "other");
+    div.style.flex = String(Math.max(0.001, b.t1 - b.t0));
+    div.title = (b.name || ROLE[b.role] || "") + "  " + hms(b.t0) + "–" + hms(b.t1);
+    div.innerHTML = "<span>" + esc(b.name || ROLE[b.role] || "") + "</span>";
+    bar.appendChild(div);
+  });
+  el("mapaxis").innerHTML = "<span>0:00</span><span>" + esc(hms(dur / 2)) + "</span><span>" + esc(hms(dur)) + "</span>";
+  const heat = meas.heatmap || [];
+  const heatEl = el("heatmap");
+  if (heat.length) {
+    const mx = Math.max.apply(null, heat.map(function (h) { return h.value || 0; })) || 1;
+    heat.forEach(function (h) {
+      const i = document.createElement("i");
+      const v = (h.value || 0) / mx;
+      i.style.flex = String(Math.max(0.001, (h.end_time || 0) - (h.start_time || 0)));
+      i.style.background = "rgba(230,179,92," + (0.12 + v * 0.88) + ")";
+      i.title = hms(h.start_time) + "–" + hms(h.end_time) + "  다시보기 " + Number(h.value || 0).toFixed(2);
+      heatEl.appendChild(i);
+    });
+  } else {
+    heatEl.style.display = "none";
+  }
+  el("maplegend").innerHTML = ["hook","develop","climax","release","ending"].map(function (r) {
+    return "<span><b class='role-" + r + "'></b>" + ROLE[r] + "</span>";
+  }).join("") + (heat.length ? "<span>아래 띠는 다시 보기 히트맵</span>" : "");
+
+  // assets
+  if (assets.thumbnail) {
+    el("thumb").innerHTML = "<figure style='max-width:360px;margin:0 0 12px'><img alt='썸네일' src='" + assets.thumbnail + "'><figcaption>썸네일</figcaption></figure>";
+  }
+  if (assets.hooks && assets.hooks.length) {
+    el("hooks").innerHTML = assets.hooks.map(function (h) {
+      return "<figure><img alt='" + esc(h.name) + "' src='" + h.src + "'><figcaption>" + esc(h.name) + "</figcaption></figure>";
+    }).join("");
+  }
+  const sheetSrc = assets.contact_labeled || assets.contact || assets.contact_preview;
+  if (sheetSrc) {
+    el("sheet").innerHTML = "<figure><img alt='콘택트 시트' src='" + sheetSrc + "'><figcaption>샷 중간 프레임 콘택트 시트. 화풍과 커버리지는 이 그림을 직접 보고 적어요.</figcaption></figure>";
+  } else {
+    el("sheet").innerHTML = "<p class='empty'>콘택트 시트가 이 HTML 옆에 있으면 여기에 보여요.</p>";
+  }
+
+  function lineChart(svgId, points, yMax, color, labelY) {
+    const svg = el(svgId);
+    if (!points.length) { svg.innerHTML = ""; return; }
+    const W = 1000, H = 220, padL = 44, padR = 16, padT = 16, padB = 28;
+    const iw = W - padL - padR, ih = H - padT - padB;
+    const maxX = dur || points[points.length - 1].x || 1;
+    const maxY = yMax || Math.max.apply(null, points.map(function (p) { return p.y; })) || 1;
+    function X(x) { return padL + (x / maxX) * iw; }
+    function Y(y) { return padT + ih - (y / maxY) * ih; }
+    let d = "";
+    points.forEach(function (p, i) {
+      d += (i ? "L" : "M") + X(p.x).toFixed(1) + " " + Y(p.y).toFixed(1) + " ";
+    });
+    const area = d + "L" + X(points[points.length - 1].x).toFixed(1) + " " + Y(0) + " L" + X(points[0].x).toFixed(1) + " " + Y(0) + " Z";
+    let grid = "";
+    for (let i = 0; i <= 4; i++) {
+      const y = (maxY / 4) * i;
+      grid += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + Y(y) + '" y2="' + Y(y) + '" stroke="#2c3140" stroke-width="1"/>';
+      grid += '<text x="' + (padL - 6) + '" y="' + (Y(y) + 3) + '" fill="#9a9488" font-size="10" text-anchor="end">' + (Number.isInteger(y) ? y : y.toFixed(1)) + '</text>';
+    }
+    const ticks = [0, maxX * 0.25, maxX * 0.5, maxX * 0.75, maxX];
+    ticks.forEach(function (t) {
+      grid += '<text x="' + X(t) + '" y="' + (H - 8) + '" fill="#9a9488" font-size="10" text-anchor="middle">' + hms(t) + '</text>';
+    });
+    svg.innerHTML = grid
+      + '<path d="' + area + '" fill="' + color + '" fill-opacity="0.15"></path>'
+      + '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2"></path>';
+  }
+
+  const paceBins = (meas.scenes && meas.scenes.pacing_15s) || [];
+  const pacePts = paceBins.map(function (b) {
+    return { x: (b[0] + b[1]) / 2, y: b[4] || 0, cuts: b[2] };
+  });
+  lineChart("pace-svg", pacePts, Math.max(4, Math.max.apply(null, [1].concat(pacePts.map(function (p) { return p.y; })))), "#6f8fbf");
+  const sc = meas.scenes || {};
+  el("pace-cap").textContent = "15초 칸의 평균 샷 길이(초). 샷 " + (sc.n_scenes || "?") + "개, 평균 " + (sc.mean ? Number(sc.mean).toFixed(2) : "?") + "초, 중앙값 " + (sc.median ? Number(sc.median).toFixed(2) : "?") + "초. 감지: " + (sc.detector || "");
+
+  const curve = meas.tone_curve || [];
+  const lightPts = curve.map(function (s) { return { x: s.t, y: s.luma }; }).filter(function (p) { return p.x != null && p.y != null; });
+  lineChart("light-svg", lightPts, 255, "#e6b35c");
+  const ts = meas.tone_summary || {};
+  el("light-cap").textContent = "샷 중간 프레임 루마(0–255). 평균 " + (ts.mean_luma != null ? Number(ts.mean_luma).toFixed(1) : "?") + ", R−B " + (ts.mean_rb_diff != null ? Number(ts.mean_rb_diff).toFixed(1) : "?") + ".";
+
+  function renderClaims(key) {
+    const box = el(key === "packaging" ? "c-packaging" : "c-" + key);
+    if (!box) return;
+    const claims = (((R.sections || {})[key] || {}).claims) || [];
+    box.innerHTML = claims.map(function (c) {
+      const st = c.status || "unknown";
+      return "<li><span class='tag " + st + "'>" + (ST[st] || st) + "</span>" + esc(c.text)
+        + (c.evidence && c.evidence.length ? "<span class='ev'>" + esc(c.evidence.join(", ")) + "</span>" : "")
+        + "</li>";
+    }).join("");
+  }
+  ["hook","structure","visual","camera","sound","packaging"].forEach(renderClaims);
+
+  const pack = (R.sections || {}).packaging || {};
+  if (pack.description) {
+    el("pack-extra").innerHTML = "<p style='margin:0 0 8px;color:var(--muted);font-size:12px'>설명란</p><div class='desc'>" + esc(pack.description) + "</div>";
+  }
+
+  // compare
+  const srcCol = el("col-src");
+  let srcHtml = "<h3>원본에서 배운 뼈대</h3>";
+  srcHtml += "<p style='font-size:13px;color:var(--muted);margin:0 0 8px'>" + esc(sk.note || "시간 비율과 기법만 적어요. 이야기 제목은 복사하지 않아요.") + "</p>";
+  srcHtml += "<ol style='padding-left:18px;margin:0;font-size:13px'>";
+  blocks.forEach(function (b) {
+    const frac = ((b.t1 - b.t0) / dur * 100).toFixed(1);
+    srcHtml += "<li>" + esc(b.name || ROLE[b.role] || "") + " · " + hms(b.t0) + "–" + hms(b.t1)
+      + " (" + frac + "%)</li>";
+  });
+  srcHtml += "</ol>";
+  srcCol.innerHTML = srcHtml;
+
+  const mineCol = el("col-mine");
+  if (!plan) {
+    mineCol.innerHTML = "<h3>내 버전</h3><p class='empty'>아직 계획이 없어요. 해부가 끝나면 이렇게 만들어요.<br><code>node rv.js plan report.json --duration 180</code><br>이야기·인물·문구·음악을 채운 뒤 겹침 검사를 해요.</p>";
+  } else {
+    const p = plan.plan || {};
+    let html = "<h3>내 버전 · " + esc(plan.working_title || "제목 미정") + "</h3>";
+    if (plan.who) html += "<p style='font-size:13px;margin:0 0 6px'>누구: " + esc(plan.who) + "</p>";
+    if (plan.premise) html += "<p style='font-size:13px;margin:0 0 8px'>" + esc(plan.premise) + "</p>";
+    else html += "<p class='empty'>전제를 아직 쓰지 않았어요. 원본 줄거리를 옮기지 말고 새 이야기로 채워요.</p>";
+    if (plan.characters && plan.characters.length) {
+      html += "<div class='pill-list'>" + plan.characters.map(function (c) {
+        const n = typeof c === "string" ? c : (c.name || "");
+        return "<span>" + esc(n) + "</span>";
+      }).join("") + "</div>";
+    }
+    if (p.duration_sec) html += "<p style='font-size:12px;margin:0 0 8px'>길이 " + esc(String(p.duration_sec)) + "초. " + esc(p.pacing_note || "") + "</p>";
+    if (p.acts && p.acts.length) {
+      html += "<ul class='acts'>";
+      p.acts.forEach(function (a) {
+        html += "<li>" + hms(a.t0) + "–" + hms(a.t1) + " · "
+          + esc(a.name || "(구간 이름)") + (a.purpose ? " — " + esc(a.purpose) : " — (목적 미정)")
+          + "</li>";
+      });
+      html += "</ul>";
+    }
+    if (p.story) html += "<p style='font-size:13px'>" + esc(p.story) + "</p>";
+    if (p.music) html += "<p style='font-size:13px'>음악: " + esc(p.music) + "</p>";
+    if (p.wording) html += "<p style='font-size:13px'>문구: " + esc(p.wording) + "</p>";
+    if (overlap) {
+      const nf = (overlap.fails || []).length, nw = (overlap.warns || []).length;
+      html += "<div class='flags'>";
+      if (nf === 0 && nw === 0) html += "<div class='ok'>겹침 검사 통과. 글·이름이 원본과 연달아 같지 않아요.</div>";
+      if (nf) {
+        html += "<div class='fail'>겹침 실패 " + nf + "개</div><ul>";
+        overlap.fails.forEach(function (f) { html += "<li class='fail'>" + esc(f.msg) + "</li>"; });
+        html += "</ul>";
+      }
+      if (nw) {
+        html += "<div class='warn'>경고 " + nw + "개</div><ul>";
+        overlap.warns.forEach(function (f) { html += "<li>" + esc(f.msg) + "</li>"; });
+        html += "</ul>";
+      }
+      html += "</div>";
+    }
+    mineCol.innerHTML = html;
+  }
+
+  const unk = R.unknowns || [];
+  el("unk").innerHTML = unk.map(function (u) {
+    return "<li><strong>" + esc(u.question) + "</strong><br><span style='color:var(--muted);font-size:13px'>"
+      + esc(u.why || "") + (u.next ? " → " + esc(u.next) : "") + "</span></li>";
+  }).join("");
+
+  el("foot").textContent = "분석일 " + (meta.analyzed_at || "") + " (한국 시간) · " + (meta.analyst || "reversevideo")
+    + " · 이 화면은 공부와 기획용이에요. 원본을 복제하라는 뜻이 아니에요.";
+})();
+</script>
+</body>
+</html>

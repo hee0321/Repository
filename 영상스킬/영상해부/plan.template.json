@@ -1,0 +1,47 @@
+{
+  "schema": "rv/plan@1",
+  "source_id": "",
+  "working_title": "",
+  "who": "",
+  "premise": "",
+  "characters": [
+    {
+      "name": "",
+      "notes": ""
+    }
+  ],
+  "learned": {
+    "hook": "",
+    "structure": "",
+    "visual": "",
+    "camera": "",
+    "sound": "",
+    "packaging": ""
+  },
+  "plan": {
+    "duration_sec": 180,
+    "pacing_note": "",
+    "story": "",
+    "wording": "",
+    "music": "",
+    "acts": [
+      {
+        "name": "",
+        "source_role": "hook",
+        "t0": 0,
+        "t1": 15,
+        "purpose": "",
+        "shots": []
+      }
+    ],
+    "coverage_rule": "",
+    "light_rule": "",
+    "hook_rule": ""
+  },
+  "not_taken": [
+    "원본의 이야기와 결말",
+    "원본의 인물·이름",
+    "원본의 대사·문구",
+    "원본의 음악"
+  ]
+}

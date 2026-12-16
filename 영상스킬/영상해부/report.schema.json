@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rv/report@1",
+  "title": "reversevideo 리포트",
+  "description": "영상 하나를 구조로 읽은 결과. 6칸 고정. 주장마다 상태(관찰, 추정, 모름)와 근거를 붙인다. 실제 검사는 tools/check_report.py 가 한다.",
+  "type": "object",
+  "required": [
+    "schema",
+    "meta",
+    "evidence",
+    "sections",
+    "skeleton",
+    "unknowns"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rv/report@1"
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "target",
+        "analyzed_at",
+        "analyst",
+        "scope",
+        "method",
+        "one_line"
+      ],
+      "properties": {
+        "target": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "kind",
+            "url",
+            "relation"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "youtube-video",
+                "local-video",
+                "other"
+              ]
+            },
+            "url": {
+              "type": "string"
+            },
+            "channel": {
+              "type": "string"
+            },
+            "relation": {
+              "enum": [
+                "own",
+                "third-party"
+              ]
+            }
+          }
+        },
+        "analyzed_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "one_line": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "ref"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^E\\d+$"
+          },
+          "type": {
+            "enum": [
+              "url",
+              "file",
+              "run",
+              "screen"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "skeleton": {
+      "type": "object",
+      "required": [
+        "blocks"
+      ],
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "role",
+              "t0",
+              "t1",
+              "weight"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "enum": [
+                  "hook",
+                  "develop",
+                  "climax",
+                  "release",
+                  "ending",
+                  "other"
+                ]
+              },
+              "t0": {
+                "type": "number"
+              },
+              "t1": {
+                "type": "number"
+              },
+              "weight": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "required": [
+        "hook",
+        "structure",
+        "visual",
+        "camera",
+        "sound",
+        "packaging"
+      ],
+      "properties": {
+        "hook": {
+          "type": "object",
+          "required": [
+            "claims"
+          ]
+        },
+        "structure": {
+          "type": "object",
+          "required": [
+            "claims"
+          ]
+        },
+        "visual": {
+          "type": "object",
+          "required": [
+            "claims"
+          ]
+        },
+        "camera": {
+          "type": "object",
+          "required": [
+            "claims"
+          ]
+        },
+        "sound": {
+          "type": "object",
+          "required": [
+            "claims"
+          ]
+        },
+        "packaging": {
+          "type": "object",
+          "required": [
+            "claims"
+          ]
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array"
+    },
+    "my_version": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "measurements": {
+      "type": "object"
+    }
+  }
+}

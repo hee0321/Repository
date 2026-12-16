@@ -1,0 +1,20 @@
+{
+  "schema": "rv/plan@1",
+  "working_title": "언어의 정원 따라잡기",
+  "who": "애니나잇 시청자",
+  "premise": "비가 오면 무조건 생각나는 일본 감성 첫사랑 이야기",
+  "characters": [
+    {
+      "name": "신카이마코토",
+      "notes": ""
+    }
+  ],
+  "plan": {
+    "duration_sec": 180,
+    "story": "가장 아름다운 첫사랑을 정원에서 다시 만나요",
+    "wording": "언어의정원",
+    "music": "원작 OST",
+    "acts": []
+  },
+  "not_taken": []
+}
