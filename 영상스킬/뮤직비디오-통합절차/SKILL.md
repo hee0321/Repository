@@ -158,13 +158,13 @@ MCU는 가슴 위, MLS는 무릎 위처럼 실제 프레이밍도 적는다. ELS
 4. 큰 실패는 제외하되 작은 차이에 무한 재시도하지 않는다. 부분 사용이면 정확한 source_in/out만 승인한다. 얼굴 drift를 프레임 교체·정지화면으로 감추지 않는다.
 
 **조립**
-- 공용 도구는 /workspace/fantasoner/autovid/의 oneshot.sh,autovid.sh,qc_run.py,clip_save.py,save.sh,sheet.sh. 먼저 /workspace/fantasoner/ONE_SHOT_TEMPLATE.md와 실제 도움말을 읽는다.
+- 공용 도구는 /workspace/autovid/의 oneshot.sh,autovid.sh,qc_run.py,clip_save.py,save.sh,sheet.sh. 먼저 /workspace/ONE_SHOT_TEMPLATE.md와 실제 도움말을 읽는다.
 - 과거 템플릿의 점 추가·반전·병렬 생성·Ken Burns 대체·추정 일일 한도는 이 통합 기준보다 우선하지 않는다.
 - 프로젝트에 audio/,lyrics.txt,plan/,refs/,renders/clips_raw/,renders/clips/,renders/rejects/를 두고 shot_list.csv,lyrics_timing.csv,manifest.csv,clip_qc.json,qc_report.csv,needed_assets.csv,progress.md를 유지한다.
 - `autovid.sh plan --length <SEC> --lyrics lyrics.txt --out plan --no-llm`은 새 계획 초안용이며 확정93컷 재작성용이 아니다. flip 옵션을 쓰지 않는다.
 - 승인된 규격에 맞춘다. 기본 승인 예시는1280×720·24fps·H.264/AAC이며 다른 사용자 규격이 우선한다.
 ```bash
-/workspace/fantasoner/autovid/oneshot.sh --plan <project>/plan --images <project>/renders/720 --clips <project>/renders/clips --out <project>/final.mp4 --audio <project>/audio/song.mp3
+/workspace/autovid/oneshot.sh --plan <project>/plan --images <project>/renders/720 --clips <project>/renders/clips --out <project>/final.mp4 --audio <project>/audio/song.mp3
 ```
 - 명령은 형식 예시이며 지원 옵션을 먼저 확인한다. 누락 클립의 사진 움직임·MISSING 카드·정지화면 폴백은 비활성화하거나 사전 누락 검사로 조립을 막는다.
 - 자막·화면비·색보정·레터박스·업스케일은 요청에 맞춘다. 청크 렌더 후에도 경계·프레임·싱크를 검사한다.
